@@ -194,3 +194,9 @@ test("Orden: mayor/menor superficie usa coveredArea (totalArea está vacío en l
   const menorIdxAsc = asc.indexOf("/propiedades/monoambiente-campus-norte-villa-martelli");
   expect(menorIdxAsc).toBeLessThan(mayorIdxAsc);
 });
+
+test("Las tarjetas dicen «1 baño» en singular", async ({ page }) => {
+  await page.goto("/propiedades");
+  await expect(page.getByText(/\b1 baño\b/).first()).toBeVisible();
+  await expect(page.getByText(/\b1 baños\b/)).toHaveCount(0);
+});

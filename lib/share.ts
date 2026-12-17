@@ -35,7 +35,7 @@ export function highlights(p: ShareableProperty) {
   return [
     p.coveredArea ? `${p.coveredArea} m² cubiertos` : null,
     p.totalArea ? `${p.totalArea} m² totales` : null,
-    p.rooms ? `${p.rooms} ambientes` : null,
+    p.rooms ? `${p.rooms} ${p.rooms === 1 ? "ambiente" : "ambientes"}` : null,
     p.bedrooms ? `${p.bedrooms} ${p.bedrooms === 1 ? "dormitorio" : "dormitorios"}` : null,
     p.bathrooms ? `${p.bathrooms} ${p.bathrooms === 1 ? "baño" : "baños"}` : null,
     p.hasGarage ? "Cochera" : null,

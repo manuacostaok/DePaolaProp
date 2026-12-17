@@ -8,7 +8,7 @@ El Worker corre pegado a la base (`placement.region` en `wrangler.jsonc`, Neon e
 
 `cloudflare-pages/` es un proyecto de Pages (`depaola-prop`) que solo le pasa los pedidos al Worker `depaola-propiedades`, así la dirección no lleva el nombre de la cuenta. El Worker tiene `workers_dev` apagado. Se publica una sola vez; las publicaciones siguientes del Worker (`npm run cf:deploy`) ya se ven ahí.
 
-Al definir la dirección final, compilar con `NEXT_PUBLIC_SITE_URL` igual a ella.
+Los enlaces (canonical, Compartir, QR, avisos) usan `depaola-prop.pages.dev` por defecto (`lib/site-url.ts`). Al apuntar el dominio propio, cambiarlo ahí.
 
 ## Medición
 
@@ -36,7 +36,7 @@ No entra en el gratis. Hace falta el plan **Workers Paid** (tener una tarjeta ca
 2. Correr `migraciones/2026-12-17-panel-y-eventos.sql` en producción.
 3. Crear en la cuenta: bucket R2 `depaola-cache` y base D1 `depaola-tags`; pegar el `database_id` en `wrangler.jsonc`.
 4. `wrangler secret put DATABASE_URL` y `wrangler secret put AUTH_SECRET` (uno nuevo).
-5. Compilar con `NEXT_PUBLIC_SITE_URL` igual a la dirección final (si no, los enlaces de Compartir, los carteles con QR y el cruce siguen apuntando a Vercel). Publicar y probar en la dirección `*.workers.dev`.
+5. Publicar (compilando sin el `.env` local) y probar en `depaola-prop.pages.dev`.
 6. Correr `migraciones/limpiar-descripciones.ts --aplicar` contra producción (limpia las descripciones y pasa a borrador las notas de ejemplo). Sin `--aplicar` solo muestra qué haría.
 7. Recién ahí apuntar el dominio y apagar Vercel.
 

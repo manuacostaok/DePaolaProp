@@ -1,4 +1,4 @@
-// TODO: reemplazar por el dominio propio (depaolapropiedades.com) en la Fase 17.
-// Mientras tanto usa la URL de Vercel para que sitemap/robots/schema.org tengan
-// URLs absolutas válidas ya desde ahora.
-export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://de-paola-prop.vercel.app";
+// Dirección pública: la usan canonical, sitemap, Compartir, los carteles con QR
+// y los avisos por WhatsApp. Cuando apunten el dominio propio, cambiarla acá (o
+// definir NEXT_PUBLIC_SITE_URL al compilar).
+export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://depaola-prop.pages.dev";

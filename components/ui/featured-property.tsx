@@ -35,7 +35,7 @@ export function FeaturedProperty({
 }: FeaturedPropertyProps) {
   const specs = [
     rooms != null ? `${rooms} amb.` : null,
-    bathrooms != null ? `${bathrooms} baños` : null,
+    bathrooms != null ? `${bathrooms} ${bathrooms === 1 ? "baño" : "baños"}` : null,
     coveredArea != null ? `${coveredArea} m²` : null,
   ]
     .filter(Boolean)

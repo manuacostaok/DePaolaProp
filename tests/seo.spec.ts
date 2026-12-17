@@ -3,7 +3,7 @@ import { test, expect } from "@playwright/test";
 // El canonical usa SITE_URL (lib/site-url.ts), fijo al dominio real de
 // producción vía metadataBase — no al baseURL local del test runner (Fase
 // 17 todavía no migró a dominio propio).
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://de-paola-prop.vercel.app";
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://depaola-prop.pages.dev";
 
 test("Canonical: /propiedades apunta a la ruta sin querystring de filtros", async ({ page }) => {
   await page.goto("/propiedades?zona=martinez&operacion=venta");
