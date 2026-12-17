@@ -1,0 +1,11 @@
+// Dirección corta de la web: https://depaola-prop.pages.dev
+// Este proyecto de Pages no tiene sitio propio: le pasa cada pedido al Worker
+// depaola-propiedades (ver ../wrangler.jsonc). Publicar desde esta carpeta:
+//   npx wrangler pages deploy --branch=main
+// Tiene que ser .jsonc: con .toml, Wrangler toma el de la carpeta de arriba.
+{
+  "name": "depaola-prop",
+  "compatibility_date": "2026-11-01",
+  "pages_build_output_dir": "public",
+  "services": [{ "binding": "SITE", "service": "depaola-propiedades" }]
+}
