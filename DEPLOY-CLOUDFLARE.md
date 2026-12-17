@@ -2,6 +2,8 @@
 
 Estado al 17/12/2026: preparado y probado en el simulador local (pruebas completas). **Todavía no se publicó nada.**
 
+Hecho el 17/12/2026: plan Workers Paid confirmado, copia de producción en `../backups/`, migración aplicada en producción y base D1 `depaola-tags` creada. Falta: habilitar R2 en el panel de Cloudflare, crear el bucket, publicar y cargar los secretos (pasos 3 a 7).
+
 ## Medición
 
 | | Este proyecto | Plan gratis | Plan pago (Workers Paid, US$5/mes) |
@@ -23,8 +25,6 @@ No entra en el gratis. Hace falta el plan **Workers Paid** (tener una tarjeta ca
 - `npm run cf:deploy` publica.
 
 ## Antes de la primera publicación (en este orden)
-
-**No unir la rama `mejoras-negocio` a `main` antes del paso 2:** un push a `main` publica solo en Vercel y el código nuevo necesita las tablas nuevas.
 
 1. Copia de seguridad de la base de producción (Neon).
 2. Correr `migraciones/2026-12-17-panel-y-eventos.sql` en producción.
