@@ -30,6 +30,9 @@ export async function estimateValuation(input: ValuationInput): Promise<Valuatio
       operationType: "VENTA",
       currency: "USD",
       price: { not: null },
+      // Solo publicaciones reales y vigentes: nada de ejemplos ni pausadas.
+      isSample: false,
+      status: { in: ["ACTIVA", "RESERVADA", "VENDIDA"] },
       coveredArea: { gte: min, lte: max },
       location: { neighborhoodId: input.neighborhoodId },
     },

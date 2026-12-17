@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { createLead } from "@/lib/leads";
+import { useSubmit, FormError } from "@/components/ui/use-submit";
 import { splitContactInput } from "@/lib/contact-input";
 import { trackEvent } from "@/lib/analytics";
 import { SITE } from "@/lib/nav";
@@ -13,20 +14,23 @@ export function DevelopmentLeadForm({ developmentId, developmentName }: { develo
   const [name, setName] = useState("");
   const [contact, setContact] = useState("");
   const [message, setMessage] = useState("");
-  const [submitting, setSubmitting] = useState(false);
+  const submit = useSubmit();
+  const { submitting } = submit;
   const [done, setDone] = useState(false);
 
   async function handleSubmit() {
-    setSubmitting(true);
-    const { leadId } = await createLead({
-      type: "COMPRAR",
-      contactName: name,
-      ...splitContactInput(contact),
-      developmentId,
-      message: message || undefined,
-    });
+    const result = await submit.run(() =>
+      createLead({
+          type: "COMPRAR",
+          contactName: name,
+          ...splitContactInput(contact),
+          developmentId,
+          message: message || undefined,
+        }),
+    );
+    if (!result) return;
+    const { leadId } = result;
     trackEvent("lead_created", { leadId, type: "COMPRAR", developmentId });
-    setSubmitting(false);
     setDone(true);
   }
 
@@ -54,6 +58,7 @@ export function DevelopmentLeadForm({ developmentId, developmentName }: { develo
         onChange={(e) => setMessage(e.target.value)}
         placeholder={`Quiero más información sobre ${developmentName}`}
       />
+      <FormError message={submit.error} />
       <Button type="button" onClick={handleSubmit} disabled={!name || !contact || submitting}>
         {submitting ? "Enviando…" : "Enviar consulta"}
       </Button>

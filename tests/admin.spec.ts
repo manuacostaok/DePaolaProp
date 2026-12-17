@@ -1,9 +1,7 @@
 import { test, expect } from "@playwright/test";
 
-// Credenciales de la cuenta admin sembrada en prisma/seed.ts. La contraseña
-// no tiene fallback hardcodeado a propósito — es la cuenta real de
-// producción (mismo DB que dev, ver AGENTS.md), así que ADMIN_TEST_PASSWORD
-// es obligatoria para correr esta suite.
+// Credenciales de la cuenta admin sembrada en prisma/seed.ts en la base local.
+// ADMIN_TEST_PASSWORD es obligatoria: no hay contraseñas en el código.
 const ADMIN_EMAIL = process.env.ADMIN_TEST_EMAIL ?? "contacto@depaolapropiedades.com";
 const ADMIN_PASSWORD = process.env.ADMIN_TEST_PASSWORD;
 if (!ADMIN_PASSWORD) {
@@ -15,14 +13,14 @@ test("Rutas /admin sin sesión redirigen a login", async ({ page }) => {
   await expect(page).toHaveURL(/\/admin\/login/);
 });
 
-test("Login correcto entra al panel y muestra los leads", async ({ page }) => {
+test("Login correcto entra a la pantalla Hoy", async ({ page }) => {
   await page.goto("/admin/login");
   await page.getByLabel("Email").fill(ADMIN_EMAIL);
   await page.getByLabel("Contraseña").fill(ADMIN_PASSWORD);
   await page.getByRole("button", { name: "Ingresar" }).click();
 
-  await expect(page).toHaveURL(/\/admin\/leads/);
-  await expect(page.getByRole("heading", { name: "Leads" })).toBeVisible();
+  await expect(page).toHaveURL(/\/admin$/);
+  await expect(page.getByRole("heading", { name: /Hola|Buen/ })).toBeVisible();
 });
 
 test("Login incorrecto muestra error y no entra", async ({ page }) => {
@@ -40,20 +38,27 @@ test("Administrador puede crear y eliminar una propiedad de prueba", async ({ pa
   await page.getByLabel("Email").fill(ADMIN_EMAIL);
   await page.getByLabel("Contraseña").fill(ADMIN_PASSWORD);
   await page.getByRole("button", { name: "Ingresar" }).click();
-  await expect(page).toHaveURL(/\/admin\/leads/);
+  await expect(page).toHaveURL(/\/admin$/);
 
   await page.goto("/admin/properties/new");
+  // La foto se comprime en el navegador, se sube y se muestra como portada.
+  await page.locator('input[type="file"]').setInputFiles("app/opengraph-image.jpg");
+  await expect(page.getByAltText("Foto 1")).toHaveAttribute("src", /^\/media\//);
   await page.getByLabel("Título").fill("Propiedad E2E Playwright");
-  await page.getByLabel("Slug (URL)").fill("propiedad-e2e-playwright");
   await page.getByLabel("Descripción").fill("Creada por un test automatizado.");
   await page.getByLabel("Zona").selectOption({ index: 1 });
   await page.getByLabel("Agente a cargo").selectOption({ index: 1 });
-  await page.getByRole("button", { name: "Crear propiedad" }).click();
+  await page.getByRole("button", { name: "Publicar propiedad" }).click();
 
   await expect(page).toHaveURL(/\/admin\/properties\//);
   await expect(page.getByRole("heading", { name: "Editar propiedad" })).toBeVisible();
 
-  page.once("dialog", (dialog) => dialog.accept());
+  const photo = await page.locator('img[src^="/media/"]').first().getAttribute("src");
+  const media = await page.request.get(photo!);
+  expect(media.status()).toBe(200);
+  expect(media.headers()["content-type"]).toBe("image/jpeg");
+
   await page.getByRole("button", { name: "Eliminar propiedad" }).click();
+  await page.getByRole("button", { name: "Sí, eliminar" }).click();
   await expect(page).toHaveURL(/\/admin\/properties$/);
 });

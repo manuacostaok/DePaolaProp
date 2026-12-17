@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { PropertySearchPage } from "@/components/search/property-search-page";
-import { Callout } from "@/components/ui/callout";
 import type { PropertySearchInput } from "@/lib/search";
 
 // Slug a confirmar con el cliente (Parte B del documento de instrucciones:
@@ -22,10 +21,6 @@ export default function GalponesPage({ searchParams }: { searchParams: Promise<P
       searchParams={searchParams}
       intro={
         <div className="mb-8 max-w-[640px]">
-          <Callout>
-            Este texto es un borrador a validar con el criterio real de Tatiana De Paola y su equipo antes de
-            publicarlo — mismo criterio que ya se usa para el contenido editorial de zonas.
-          </Callout>
         </div>
       }
     />

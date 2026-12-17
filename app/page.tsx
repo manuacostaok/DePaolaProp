@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
+import { getUpcomingEvents } from "@/lib/events";
+import { DateBlock } from "@/components/ui/date-block";
 import { sortNeighborhoodsByPriority } from "@/lib/neighborhood-order";
 import { buttonVariants } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
@@ -24,6 +26,7 @@ import { PropertyTypeTiles } from "@/components/ui/property-type-tiles";
 import { TextLink } from "@/components/ui/text-link";
 import { neighborhoodImage } from "@/lib/neighborhood-images";
 import { SITE } from "@/lib/nav";
+import { whatsappLink } from "@/lib/phone";
 
 const HERO_POSTER =
   "https://static.wixstatic.com/media/c9cb98_b4fa934656eb46c799f51dfb47964edb~mv2_d_3238_1347_s_2.png/v1/fill/w_2400,h_998,al_c,q_90,usm_0.66_1.00_0.01,enc_avif,quality_auto/c9cb98_b4fa934656eb46c799f51dfb47964edb~mv2_d_3238_1347_s_2.png";
@@ -77,7 +80,7 @@ async function getTypeCounts() {
 }
 
 async function getFeaturedAgents() {
-  return prisma.agent.findMany({ where: { isActive: true }, orderBy: { createdAt: "asc" }, take: 3 });
+  return prisma.agent.findMany({ where: { isActive: true, isSample: false }, orderBy: { createdAt: "asc" }, take: 3 });
 }
 
 async function getLatestArticles() {
@@ -90,6 +93,7 @@ async function getLatestArticles() {
 }
 
 export default async function Home() {
+  const [nextEvent] = await getUpcomingEvents(1);
   const [properties, neighborhoods, neighborhoodCounts, agents, articles, typeCounts] = await Promise.all([
     getFeaturedProperties(),
     getNeighborhoods(),
@@ -190,6 +194,23 @@ export default async function Home() {
           </div>
         </div>
       </section>
+
+      {nextEvent && (
+        <Link href={`/eventos/${nextEvent.slug}`} className="group block border-b border-line bg-bg-alt">
+          <div className="mx-auto flex max-w-[1240px] items-center gap-4 px-6 py-4 sm:px-8">
+            <DateBlock date={nextEvent.startsAt} className="bg-brand text-white" />
+            <span className="min-w-0 flex-1">
+              <span className="block text-[11px] font-medium uppercase tracking-[0.14em] text-ink-soft">
+                {nextEvent.isSample ? "Ejemplo · " : ""}{nextEvent.kind === "SORTEO" ? "Sorteo" : "Próximo evento"}
+              </span>
+              <span className="block font-display text-lg leading-snug text-brand-dark sm:text-xl">{nextEvent.title}</span>
+            </span>
+            <span className="shrink-0 text-sm font-semibold text-brand underline underline-offset-4">
+              {nextEvent.registrationOpen ? "Anotarme" : "Ver"}
+            </span>
+          </div>
+        </Link>
+      )}
 
       {/* 01 — Propiedades: una protagonista (foto grande, texto superpuesto)
           + secundarias en grilla chica — no seis cards idénticas. La pausa
@@ -403,33 +424,38 @@ export default async function Home() {
               <ChapterHeading
                 index="04"
                 eyebrow="Nuestro equipo"
-                title="Un especialista por barrio, no un call center"
+                title={agents.length === 1 ? "Te atiende una persona, no un call center" : "Un especialista por barrio, no un call center"}
                 action={<TextLink href="/equipo">Ver todo el equipo</TextLink>}
               />
             </Reveal>
-            {/* El equipo real hoy tiene un solo agente cargado — un grid de
-                3 columnas con 1 item deja dos huecos vacíos. Con menos de
-                3, se centra en fila (flex) en vez de "colgar" a la
-                izquierda; con 3 o más queda la grilla pareja de siempre. */}
-            {agents.length >= 3 ? (
+            {agents.length === 1 ? (
+              <Reveal>
+                <div className="grid items-center gap-8 sm:grid-cols-[minmax(0,300px)_minmax(0,1fr)] sm:gap-12">
+                  <AgentCard
+                    href={`/equipo/${agents[0].slug}`}
+                    name={agents[0].name}
+                    title={agents[0].title}
+                    photoUrl={agents[0].photoUrl}
+                    isPlaceholderPhoto={agents[0].isPlaceholderPhoto}
+                    isSample={agents[0].isSample}
+                  />
+                  <div className="max-w-md">
+                    {agents[0].bio && <p className="mb-6 text-[17px] leading-relaxed text-ink">{agents[0].bio}</p>}
+                    <a
+                      href={whatsappLink(agents[0].whatsapp || SITE.whatsapp, "Hola, quería hacer una consulta.")}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={buttonVariants({ variant: "whatsapp" })}
+                    >
+                      Escribirle por WhatsApp
+                    </a>
+                  </div>
+                </div>
+              </Reveal>
+            ) : (
               <div className="grid gap-8 sm:grid-cols-3">
                 {agents.map((agent, i) => (
                   <Reveal key={agent.id} delayMs={i * 60}>
-                    <AgentCard
-                      href={`/equipo/${agent.slug}`}
-                      name={agent.name}
-                      title={agent.title}
-                      photoUrl={agent.photoUrl}
-                      isPlaceholderPhoto={agent.isPlaceholderPhoto}
-                      isSample={agent.isSample}
-                    />
-                  </Reveal>
-                ))}
-              </div>
-            ) : (
-              <div className="flex flex-wrap justify-center gap-8">
-                {agents.map((agent, i) => (
-                  <Reveal key={agent.id} delayMs={i * 60} className="w-full max-w-[260px]">
                     <AgentCard
                       href={`/equipo/${agent.slug}`}
                       name={agent.name}
@@ -500,31 +526,29 @@ export default async function Home() {
       <section className="py-20 sm:py-28">
         <div className="mx-auto max-w-[1240px] px-6 sm:px-8">
           <Reveal>
-            <ChapterHeading index="06" eyebrow="Contacto" title="¿Cuánto vale tu propiedad?" />
+            <ChapterHeading
+              index={articles.length > 0 ? "06" : "05"}
+              eyebrow="Contacto"
+              title="Contanos qué buscás"
+              description="Tres toques y te escribimos por WhatsApp con lo que elegiste ya cargado, sin formularios largos."
+            />
           </Reveal>
           <Reveal>
-            <div className="mb-16 flex flex-wrap items-center justify-between gap-6 rounded-card bg-brand p-8 text-white sm:p-12">
-              <p className="max-w-md text-[#D7DEE5]">Coordiná una tasación profesional con nuestro equipo, sin costo ni compromiso.</p>
+            <WhatsAppBrief whatsapp={SITE.whatsapp} />
+          </Reveal>
+
+          <Reveal className="mb-16 mt-10">
+            <div className="flex flex-wrap items-center justify-between gap-6 border-t border-line pt-8">
+              <p className="max-w-md text-[15px] text-ink-soft">
+                ¿Querés saber cuánto vale tu propiedad? La tasación es sin costo. Si preferís hablar en persona,{" "}
+                <TextLink href="/sucursales">visitá una sucursal</TextLink>.
+              </p>
               <Magnetic>
-                <Link
-                  href="/vender/tasacion"
-                  className={buttonVariants({ variant: "outline", className: "border-white bg-white text-brand-dark" })}
-                >
+                <Link href="/vender/tasacion" className={buttonVariants({})}>
                   Tasar mi propiedad
                 </Link>
               </Magnetic>
             </div>
-          </Reveal>
-
-          <Reveal className="mb-16">
-            <WhatsAppBrief whatsapp={SITE.whatsapp} />
-          </Reveal>
-
-          <Reveal>
-            <p className="mb-16 text-[14.5px] text-ink-soft">
-              ¿Preferís hablar en persona? <TextLink href="/sucursales">Visitá una de nuestras sucursales</TextLink> en
-              Zona Norte.
-            </p>
           </Reveal>
 
           <Reveal>

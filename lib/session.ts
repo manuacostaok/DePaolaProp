@@ -1,21 +1,19 @@
 import "server-only";
+import { cache } from "react";
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { SignJWT, jwtVerify } from "jose";
 import type { AgentRole } from "@prisma/client";
+import { prisma } from "@/lib/prisma";
+import { getSecretKey, SESSION_COOKIE_NAME as COOKIE_NAME } from "@/lib/session-token";
 
-const COOKIE_NAME = "depaola_session";
 const SESSION_DURATION = 60 * 60 * 24 * 7; // 7 días
-
-function getSecretKey() {
-  const secret = process.env.AUTH_SECRET;
-  if (!secret) throw new Error("Falta AUTH_SECRET en las variables de entorno.");
-  return new TextEncoder().encode(secret);
-}
 
 export interface SessionPayload {
   agentId: string;
   name: string;
   role: AgentRole;
+  sv: number;
 }
 
 export async function createSession(payload: SessionPayload) {
@@ -40,25 +38,35 @@ export async function destroySession() {
   cookieStore.delete(COOKIE_NAME);
 }
 
-export async function getSession(): Promise<SessionPayload | null> {
-  const cookieStore = await cookies();
-  const token = cookieStore.get(COOKIE_NAME)?.value;
-  if (!token) return null;
-
+// Una firma válida no alcanza: la sesión tiene que seguir vigente en la base.
+// Cambiar la contraseña, el rol o desactivar a alguien sube sessionVersion y
+// deja sin efecto las cookies emitidas antes.
+export async function verifySessionToken(token: string): Promise<SessionPayload | null> {
+  let payload: Partial<SessionPayload>;
   try {
-    const { payload } = await jwtVerify(token, getSecretKey());
-    return payload as unknown as SessionPayload;
+    payload = (await jwtVerify(token, getSecretKey())).payload as Partial<SessionPayload>;
   } catch {
     return null;
   }
+  if (!payload.agentId) return null;
+
+  const agent = await prisma.agent.findUnique({
+    where: { id: payload.agentId },
+    select: { id: true, name: true, role: true, isActive: true, sessionVersion: true },
+  });
+  if (!agent || !agent.isActive || agent.sessionVersion !== (payload.sv ?? 0)) return null;
+
+  return { agentId: agent.id, name: agent.name, role: agent.role, sv: agent.sessionVersion };
 }
 
-// Defensa en profundidad: las server actions de /admin dependen del
-// middleware (proxy.ts) para bloquear requests sin sesión, pero eso es una
-// dependencia implícita (una server action importada desde una ruta pública,
-// o un cambio de comportamiento de invocación en una futura versión de Next,
-// rompería la protección sin que sea obvio). Cada acción sensible llama esto
-// explícitamente en vez de confiar solo en el middleware.
+export const getSession = cache(async (): Promise<SessionPayload | null> => {
+  const cookieStore = await cookies();
+  const token = cookieStore.get(COOKIE_NAME)?.value;
+  return token ? verifySessionToken(token) : null;
+});
+
+// Defensa en profundidad: cada acción sensible lo llama explícitamente en vez
+// de confiar solo en el middleware.
 export async function requireSession(role?: AgentRole): Promise<SessionPayload> {
   const session = await getSession();
   if (!session) throw new Error("No autorizado.");
@@ -66,13 +74,12 @@ export async function requireSession(role?: AgentRole): Promise<SessionPayload> 
   return session;
 }
 
-export async function verifySessionToken(token: string): Promise<SessionPayload | null> {
-  try {
-    const { payload } = await jwtVerify(token, getSecretKey());
-    return payload as unknown as SessionPayload;
-  } catch {
-    return null;
-  }
+/** Para pantallas del panel: sin sesión vigente (o sin el rol), afuera. */
+export async function requirePageSession(role?: AgentRole): Promise<SessionPayload> {
+  const session = await getSession();
+  if (!session) redirect("/admin/login");
+  if (role && session.role !== role) redirect("/admin");
+  return session;
 }
 
-export const SESSION_COOKIE_NAME = COOKIE_NAME;
+export { SESSION_COOKIE_NAME } from "@/lib/session-token";

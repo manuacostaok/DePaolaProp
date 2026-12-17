@@ -11,7 +11,7 @@ import { SITE_URL } from "@/lib/site-url";
 export const revalidate = 60;
 
 export async function generateStaticParams() {
-  const agents = await prisma.agent.findMany({ where: { isActive: true }, select: { slug: true } });
+  const agents = await prisma.agent.findMany({ where: { isActive: true, isSample: false }, select: { slug: true } });
   return agents.map((a) => ({ slug: a.slug }));
 }
 
@@ -31,14 +31,14 @@ async function getAgent(slug: string) {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const agent = await getAgent(slug);
-  if (!agent) return { title: "No encontrado" };
+  if (!agent || agent.isSample) return { title: "No encontrado" };
   return { title: agent.name, description: agent.bio?.slice(0, 160), alternates: { canonical: `/equipo/${slug}` } };
 }
 
 export default async function AgentDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const agent = await getAgent(slug);
-  if (!agent || !agent.isActive) notFound();
+  if (!agent || !agent.isActive || agent.isSample) notFound();
 
   const initials = agent.name.split(" ").map((p) => p[0]).slice(0, 2).join("");
 

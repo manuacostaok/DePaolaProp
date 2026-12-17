@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { OperationType, PropertyType, PropertyCondition, PropertyStatus } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { requireSession } from "@/lib/session";
+import { slugify } from "@/lib/slug";
 
 export interface PropertyFormInput {
   title: string;
@@ -33,6 +34,51 @@ export interface PropertyFormInput {
   featureLabels: string;
 }
 
+// Un agente solo puede modificar sus propiedades; el administrador, todas.
+async function requireProperty(propertyId: string) {
+  const session = await requireSession();
+  const property = await prisma.property.findFirst({
+    where: { id: propertyId, ...(session.role === "AGENTE" ? { agentId: session.agentId } : {}) },
+    select: { id: true, slug: true, isFeatured: true },
+  });
+  if (!property) throw new Error("No autorizado.");
+  return property;
+}
+
+async function uniqueSlug(input: PropertyFormInput, exceptId?: string) {
+  const base = slugify(input.slug || input.title) || "propiedad";
+  let slug = base;
+  for (let n = 2; await prisma.property.findFirst({ where: { slug, NOT: exceptId ? { id: exceptId } : undefined }, select: { id: true } }); n++) {
+    slug = `${base}-${n}`;
+  }
+  return slug;
+}
+
+function missing(input: PropertyFormInput) {
+  if (!input.title.trim()) return "Falta el título.";
+  if (!input.neighborhoodId) return "Elegí la zona.";
+  if (!input.agentId) return "Elegí quién la atiende.";
+  return null;
+}
+
+function refreshPublic(slug: string) {
+  revalidatePath("/admin/properties");
+  revalidatePath(`/propiedades/${slug}`);
+  for (const path of ["/", "/propiedades", "/propiedades/destacadas", "/zonas", "/mercado"]) revalidatePath(path);
+}
+
+export async function setPropertyStatus(propertyId: string, status: PropertyStatus) {
+  const property = await requireProperty(propertyId);
+  await prisma.property.update({ where: { id: propertyId }, data: { status } });
+  refreshPublic(property.slug);
+}
+
+export async function toggleFeatured(propertyId: string) {
+  const property = await requireProperty(propertyId);
+  await prisma.property.update({ where: { id: propertyId }, data: { isFeatured: !property.isFeatured } });
+  refreshPublic(property.slug);
+}
+
 function parseNumber(value: string) {
   return value.trim() === "" ? undefined : Number(value);
 }
@@ -55,10 +101,13 @@ function buildFeatures(featureLabels: string) {
 
 export async function createProperty(input: PropertyFormInput) {
   await requireSession();
+  const error = missing(input);
+  if (error) return { error };
+  const slug = await uniqueSlug(input);
   const property = await prisma.property.create({
     data: {
       title: input.title,
-      slug: input.slug,
+      slug,
       description: input.description,
       operationType: input.operationType,
       propertyType: input.propertyType,
@@ -89,17 +138,20 @@ export async function createProperty(input: PropertyFormInput) {
     },
   });
 
-  revalidatePath("/admin/properties");
-  redirect(`/admin/properties/${property.id}`);
+  refreshPublic(slug);
+  redirect(`/admin/properties/${property.id}?creada=1`);
 }
 
 export async function updateProperty(propertyId: string, input: PropertyFormInput) {
-  await requireSession();
+  const current = await requireProperty(propertyId);
+  const error = missing(input);
+  if (error) return { error };
+  const slug = await uniqueSlug(input, propertyId);
   await prisma.property.update({
     where: { id: propertyId },
     data: {
       title: input.title,
-      slug: input.slug,
+      slug,
       description: input.description,
       operationType: input.operationType,
       propertyType: input.propertyType,
@@ -135,14 +187,15 @@ export async function updateProperty(propertyId: string, input: PropertyFormInpu
     },
   });
 
-  revalidatePath("/admin/properties");
   revalidatePath(`/admin/properties/${propertyId}`);
-  revalidatePath(`/propiedades/${input.slug}`);
+  refreshPublic(slug);
+  if (current.slug !== slug) revalidatePath(`/propiedades/${current.slug}`);
+  return {};
 }
 
 export async function deleteProperty(propertyId: string) {
-  await requireSession();
+  const property = await requireProperty(propertyId);
   await prisma.property.delete({ where: { id: propertyId } });
-  revalidatePath("/admin/properties");
+  refreshPublic(property.slug);
   redirect("/admin/properties");
 }

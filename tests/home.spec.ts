@@ -142,7 +142,7 @@ test("Home: la consulta guiada arma el mensaje y el link de WhatsApp con lo eleg
 
 test("Home: la sección anclada tiene su ilustración y el footer acredita a Aura Soft Solutions", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("img", { name: /casa de Zona Norte que se dibuja/i })).toBeAttached();
+  await expect(page.getByRole("img", { name: /casa de Zona Norte que pasa de en venta a vendida/i })).toBeAttached();
   await expect(page.getByRole("link", { name: "Aura Soft Solutions" })).toHaveAttribute("href", "https://aurasoftsolutions.com.ar");
 });
 
@@ -158,3 +158,26 @@ test("Home: sin overflow horizontal a 390px aun a mitad de la sección anclada",
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
   expect(overflow).toBe(false);
 });
+
+for (const width of [320, 768, 1024, 1280]) {
+  test(`Header: el logo queda centrado y nada se superpone a ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/nosotros");
+    const result = await page.evaluate(() => {
+      const boxes = [...document.querySelectorAll("header a, header button")]
+        .map((el) => ({ logo: !!el.querySelector('[role="img"]'), r: el.getBoundingClientRect() }))
+        .filter(({ r }) => r.width > 0 && r.height > 0 && r.top < 100);
+      let overlaps = 0;
+      for (let i = 0; i < boxes.length; i++)
+        for (let j = i + 1; j < boxes.length; j++) {
+          const a = boxes[i].r;
+          const b = boxes[j].r;
+          if (Math.min(a.right, b.right) > Math.max(a.left, b.left) && Math.min(a.bottom, b.bottom) > Math.max(a.top, b.top)) overlaps++;
+        }
+      const logo = boxes.find((x) => x.logo)!.r;
+      return { overlaps, offset: Math.abs((logo.left + logo.right) / 2 - document.documentElement.clientWidth / 2) };
+    });
+    expect(result.overlaps).toBe(0);
+    expect(result.offset).toBeLessThan(2);
+  });
+}

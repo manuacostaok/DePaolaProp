@@ -6,17 +6,21 @@ import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
+import { PhotoField } from "@/components/admin/photo-field";
 import { createAgent, updateAgent, resetAgentPassword, type AgentFormInput } from "@/app/admin/(dashboard)/agents/actions";
 
 export function AgentForm({
   agentId,
   initial,
   officeOptions,
+  zoneOptions,
 }: {
   agentId?: string;
   initial: AgentFormInput;
   officeOptions: { value: string; label: string }[];
+  zoneOptions: { value: string; label: string }[];
 }) {
+  const [error, setError] = useState("");
   const [form, setForm] = useState<AgentFormInput>(initial);
   const [password, setPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -29,21 +33,20 @@ export function AgentForm({
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    setError("");
     startTransition(async () => {
-      if (agentId) {
-        await updateAgent(agentId, form);
-      } else {
-        await createAgent(form, password);
-      }
+      const result = agentId ? await updateAgent(agentId, form) : await createAgent(form, password);
+      if (result?.error) setError(result.error);
     });
   }
 
   return (
     <div className="grid gap-8">
       <form onSubmit={handleSubmit} className="grid gap-5">
+        <PhotoField label="Foto" hint="Una foto de frente y con buena luz." value={form.photoUrl} onChange={(v) => update("photoUrl", v)} />
         <div className="grid gap-5 sm:grid-cols-2">
           <Input label="Nombre" value={form.name} onChange={(e) => update("name", e.target.value)} required />
-          <Input label="Slug (URL)" value={form.slug} onChange={(e) => update("slug", e.target.value)} required />
+          <Input label="Dirección en la web (opcional)" value={form.slug} onChange={(e) => update("slug", e.target.value)} placeholder="Se arma con el nombre" />
         </div>
         <Input label="Título / rol público" value={form.title} onChange={(e) => update("title", e.target.value)} placeholder="Ej: Agente inmobiliario" />
         <Textarea label="Presentación" value={form.bio} onChange={(e) => update("bio", e.target.value)} rows={3} />
@@ -68,6 +71,26 @@ export function AgentForm({
             Activo
           </label>
         </div>
+
+        <fieldset>
+          <legend className="mb-2 text-sm font-medium text-ink">Zonas que atiende</legend>
+          <div className="flex flex-wrap gap-2">
+            {zoneOptions.map((zone) => (
+              <label key={zone.value} className="flex min-h-10 items-center gap-2 rounded-control border border-line px-3 text-sm text-ink">
+                <input
+                  type="checkbox"
+                  checked={form.neighborhoodIds.includes(zone.value)}
+                  onChange={(e) =>
+                    update("neighborhoodIds", e.target.checked ? [...form.neighborhoodIds, zone.value] : form.neighborhoodIds.filter((id) => id !== zone.value))
+                  }
+                />
+                {zone.label}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        {error && <p role="alert" className="text-sm text-alert">{error}</p>}
 
         {!agentId && (
           <Input
@@ -94,8 +117,9 @@ export function AgentForm({
               variant="outline"
               onClick={() => {
                 startTransition(async () => {
-                  await resetAgentPassword(agentId, newPassword);
-                  setPasswordMessage("Contraseña actualizada.");
+                  const result = await resetAgentPassword(agentId, newPassword);
+                  if (result.error) return setPasswordMessage(result.error);
+                  setPasswordMessage("Contraseña actualizada. Se cerraron sus otras sesiones.");
                   setNewPassword("");
                 });
               }}
@@ -104,7 +128,7 @@ export function AgentForm({
               Actualizar
             </Button>
           </div>
-          {passwordMessage && <p className="mt-2 text-sm text-success">{passwordMessage}</p>}
+          {passwordMessage && <p role="status" className="mt-2 text-sm text-ink">{passwordMessage}</p>}
         </div>
       )}
     </div>

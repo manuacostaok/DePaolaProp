@@ -16,35 +16,42 @@ export default async function EquipoPage({
 }) {
   const { zona } = await searchParams;
 
-  const [agents, neighborhoods] = await Promise.all([
+  const [agents, neighborhoods, teamSize] = await Promise.all([
     prisma.agent.findMany({
       where: {
         isActive: true,
+        isSample: false,
         ...(zona ? { specializations: { some: { slug: zona } } } : {}),
       },
       orderBy: { createdAt: "asc" },
     }),
     prisma.neighborhood.findMany({ orderBy: { name: "asc" } }),
+    prisma.agent.count({ where: { isActive: true, isSample: false } }),
   ]);
 
   return (
     <main className="mx-auto max-w-[1240px] px-6 py-10 sm:px-8">
       <span className="mb-3 block text-[11px] font-medium uppercase tracking-[0.12em] text-brand">Nuestro equipo</span>
-      <h1 className="mb-3 text-[clamp(28px,3.4vw,40px)]">Un especialista por barrio</h1>
+      <h1 className="mb-3 text-[clamp(28px,3.4vw,40px)]">{teamSize > 1 ? "Un especialista por barrio" : "Quién te atiende"}</h1>
       <p className="mb-10 max-w-xl text-ink-soft">
-        Conocé al equipo de De Paola Propiedades y a qué zona de Zona Norte se dedica cada uno.
+        {teamSize > 1
+          ? "Conocé al equipo de De Paola Propiedades y a qué zona de Zona Norte se dedica cada uno."
+          : "Trato directo en De Paola Propiedades, del primer contacto al cierre."}
       </p>
 
-      <div className="mb-8 flex flex-wrap gap-2">
-        <Link href="/equipo" className="rounded-full border border-line px-3 py-1 text-xs text-ink-soft hover:bg-brand-tint">
-          Todas las zonas
-        </Link>
-        {neighborhoods.map((n) => (
-          <Link key={n.id} href={`/equipo?zona=${n.slug}`} className="rounded-full border border-line px-3 py-1 text-xs text-ink-soft hover:bg-brand-tint">
-            {n.name}
+      {/* Filtrar por zona solo tiene sentido con más de una persona. */}
+      {teamSize > 1 && (
+        <div className="mb-8 flex flex-wrap gap-2">
+          <Link href="/equipo" className="rounded-full border border-line px-3 py-1 text-xs text-ink-soft hover:bg-brand-tint">
+            Todas las zonas
           </Link>
-        ))}
-      </div>
+          {neighborhoods.map((n) => (
+            <Link key={n.id} href={`/equipo?zona=${n.slug}`} className="rounded-full border border-line px-3 py-1 text-xs text-ink-soft hover:bg-brand-tint">
+              {n.name}
+            </Link>
+          ))}
+        </div>
+      )}
 
       {/* Con el equipo todavía chico (menos de 3 agentes activos), una
           grilla de 3-4 columnas deja la única card colgada a la izquierda

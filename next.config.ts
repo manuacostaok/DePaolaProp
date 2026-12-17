@@ -1,6 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // La parte de "pg" que habla con la base desde Cloudflare Workers no entra
+  // sola en el rastreo de archivos de Next.
+  outputFileTracingIncludes: { "/**": ["./node_modules/pg-cloudflare/**"] },
   // Fase 6.2: redirects 301 desde las URLs del sitio Wix actual
   // (www.depaolapropiedades.com) a sus equivalentes acá. Esta lista NO es
   // completa — son solo las 3 rutas confirmadas en vivo contra el sitio Wix
@@ -11,6 +14,20 @@ const nextConfig: NextConfig = {
   // adicional acá sería una suposición. Estos 3 redirects no rompen nada
   // hoy (esas rutas no existen en esta app) y quedan listos para el día
   // que el dominio apunte para acá.
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Content-Security-Policy", value: "frame-ancestors 'self'; base-uri 'self'; object-src 'none'" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(self)" },
+        ],
+      },
+    ];
+  },
   async redirects() {
     return [
       { source: "/campusnorte", destination: "/emprendimientos/campus-norte", permanent: true },

@@ -90,7 +90,7 @@ export function PropertyCard({
             onClick={onToggleFavorite}
             aria-pressed={isFavorite}
             aria-label={isFavorite ? "Quitar de favoritos" : "Guardar en favoritos"}
-            className="absolute right-3 top-3 flex size-8 items-center justify-center rounded-full bg-bg/90 text-base backdrop-blur-[2px]"
+            className="absolute right-3 top-3 flex size-11 items-center justify-center rounded-full bg-bg/90 text-lg backdrop-blur-[2px]"
           >
             {isFavorite ? "♥" : "♡"}
           </button>

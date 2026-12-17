@@ -1,8 +1,8 @@
 import Image from "next/image";
+import { prisma } from "@/lib/prisma";
 
-// Posteos reales de @depaolapropiedades1 (capturas propias, tomadas de
-// su perfil público de Instagram) — sirven de ejemplo hasta reemplazarlos
-// por una integración en vivo con la API de Instagram.
+// Muestra lo que se cargó en el panel (/admin/instagram). Las seis de abajo son
+// capturas del perfil público de @depaolapropiedades1: se usan de respaldo.
 const POSTS = [
   { image: "/instagram/post-1.jpg", href: "https://www.instagram.com/depaolapropiedades1/reel/DZx9LPXRk5V/", alt: "Recorrido de una propiedad en video" },
   { image: "/instagram/post-2.jpg", href: "https://www.instagram.com/depaolapropiedades1/reel/DcWIxlWx0SH/", alt: "Frente de una propiedad en venta" },
@@ -12,10 +12,15 @@ const POSTS = [
   { image: "/instagram/post-6.jpg", href: "https://www.instagram.com/depaolapropiedades1/reel/DbOn8zKhf4M/", alt: "Recorrido de un galpón en venta" },
 ];
 
-export function InstagramGrid() {
+export async function InstagramGrid() {
+  const saved = await prisma.instagramPost.findMany({ orderBy: { createdAt: "desc" }, take: 6 });
+  const posts = [
+    ...saved.map((p) => ({ image: p.imageUrl, href: p.url, alt: "Publicación de De Paola en Instagram" })),
+    ...POSTS,
+  ].slice(0, 6);
   return (
     <div className="grid grid-cols-3 gap-2 sm:grid-cols-6 sm:gap-3">
-      {POSTS.map((post) => (
+      {posts.map((post) => (
         <a
           key={post.href}
           href={post.href}

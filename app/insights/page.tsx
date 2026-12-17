@@ -31,7 +31,7 @@ export default async function InsightsPage() {
       <p className="mb-10 max-w-xl text-ink-soft">Criterio experto sobre Zona Norte — mercado, guías, zonas y más.</p>
 
       <div className="mb-8 flex flex-wrap gap-2">
-        {categories.map((category) => (
+        {articles.length > 0 && categories.map((category) => (
           <Link key={category.id} href={`/insights/${category.slug}`} className="rounded-full border border-line px-3 py-1 text-xs text-ink-soft hover:bg-brand-tint">
             {category.name}
           </Link>
@@ -73,7 +73,11 @@ export default async function InsightsPage() {
         </div>
       )}
 
-      {articles.length === 0 && <p className="py-16 text-center text-ink-soft">Todavía no hay artículos publicados.</p>}
+      {articles.length === 0 && (
+        <p className="max-w-xl border-t border-line pt-8 text-ink-soft">
+          Estamos preparando las primeras notas sobre Zona Norte. Dejá tu email y te avisamos cuando salgan.
+        </p>
+      )}
 
       <div className="mt-12 max-w-xl">
         <NewsletterForm />

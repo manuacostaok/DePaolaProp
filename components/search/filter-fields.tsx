@@ -132,8 +132,8 @@ export function FilterFields({
             { value: "ARS", label: "ARS" },
           ]}
         />
-        <Input name="precioMin" type="number" min={0} placeholder="Precio mín." defaultValue={values.precioMin} className="w-28" />
-        <Input name="precioMax" type="number" min={0} placeholder="Precio máx." defaultValue={values.precioMax} className="w-28" />
+        <Input name="precioMin" aria-label="Precio mínimo" type="number" min={0} placeholder="Precio mín." defaultValue={values.precioMin} className="w-28" />
+        <Input name="precioMax" aria-label="Precio máximo" type="number" min={0} placeholder="Precio máx." defaultValue={values.precioMax} className="w-28" />
         {showResidentialFields && (
           <label className="flex items-center gap-2 rounded-control border border-line/70 px-3 py-2 text-[13.5px] text-ink-soft">
             <input type="checkbox" name="cochera" value="1" defaultChecked={values.cochera === "1"} />

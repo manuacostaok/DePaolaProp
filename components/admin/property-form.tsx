@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
+import { PhotoField } from "@/components/admin/photo-field";
 import { PROPERTY_TYPE_OPTIONS, CONDITION_OPTIONS, INDUSTRIAL_FEATURE_SUGGESTIONS } from "@/lib/property-options";
 import { createProperty, updateProperty, deleteProperty, type PropertyFormInput } from "@/app/admin/(dashboard)/properties/actions";
 
@@ -28,28 +29,36 @@ const STATUS_OPTIONS = [
 export function PropertyForm({ propertyId, initial, neighborhoodOptions, agentOptions, officeOptions }: PropertyFormProps) {
   const [form, setForm] = useState<PropertyFormInput>(initial);
   const [isPending, startTransition] = useTransition();
+  const [error, setError] = useState("");
+  const [saved, setSaved] = useState(false);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
 
   function update<K extends keyof PropertyFormInput>(key: K, value: PropertyFormInput[K]) {
+    setSaved(false);
     setForm((prev) => ({ ...prev, [key]: value }));
   }
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    setError("");
     startTransition(async () => {
-      if (propertyId) {
-        await updateProperty(propertyId, form);
-      } else {
-        await createProperty(form);
-      }
+      const result = propertyId ? await updateProperty(propertyId, form) : await createProperty(form);
+      if (result?.error) setError(result.error);
+      else if (propertyId) setSaved(true);
     });
   }
 
   return (
     <form onSubmit={handleSubmit} className="grid gap-5">
-      <div className="grid gap-5 sm:grid-cols-2">
-        <Input label="Título" value={form.title} onChange={(e) => update("title", e.target.value)} required />
-        <Input label="Slug (URL)" value={form.slug} onChange={(e) => update("slug", e.target.value)} required />
-      </div>
+      <PhotoField
+        label="Fotos"
+        hint="La primera es la portada. Con las flechas cambiás el orden."
+        multiple
+        value={form.imageUrls}
+        onChange={(value) => update("imageUrls", value)}
+      />
+
+      <Input label="Título" value={form.title} onChange={(e) => update("title", e.target.value)} placeholder="Ej: Casa de 4 ambientes con pileta" required />
 
       <Textarea label="Descripción" value={form.description} onChange={(e) => update("description", e.target.value)} rows={4} />
 
@@ -145,20 +154,13 @@ export function PropertyForm({ propertyId, initial, neighborhoodOptions, agentOp
         </label>
         <label className="flex items-center gap-2 text-sm text-ink">
           <input type="checkbox" checked={form.isSample} onChange={(e) => update("isSample", e.target.checked)} />
-          Marcar como ejemplo (isSample)
+          Es de ejemplo
         </label>
         <label className="flex items-center gap-2 text-sm text-ink">
           <input type="checkbox" checked={form.needsReview} onChange={(e) => update("needsReview", e.target.checked)} />
           Pendiente de revisión
         </label>
       </div>
-
-      <Textarea
-        label="Fotos (una URL por línea — la primera es la portada)"
-        value={form.imageUrls}
-        onChange={(e) => update("imageUrls", e.target.value)}
-        rows={4}
-      />
 
       <div>
         <label className="mb-1.5 block text-sm font-medium text-ink">Características (separadas por coma)</label>
@@ -171,23 +173,29 @@ export function PropertyForm({ propertyId, initial, neighborhoodOptions, agentOp
         />
       </div>
 
-      <div className="flex items-center justify-between">
-        <Button type="submit" disabled={isPending}>
-          {isPending ? "Guardando…" : propertyId ? "Guardar cambios" : "Crear propiedad"}
-        </Button>
-        {propertyId && (
-          <button
-            type="button"
-            onClick={() => {
-              if (confirm("¿Eliminar esta propiedad? No se puede deshacer.")) {
-                startTransition(() => deleteProperty(propertyId));
-              }
-            }}
-            className="text-sm text-alert underline"
-          >
-            Eliminar propiedad
-          </button>
-        )}
+      {error && <p role="alert" className="rounded-control border border-alert/50 bg-alert/10 px-3.5 py-2.5 text-sm text-ink">{error}</p>}
+
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">
+        <div className="flex items-center gap-3">
+          <Button type="submit" disabled={isPending} className="min-h-11">
+            {isPending ? "Guardando…" : propertyId ? "Guardar cambios" : "Publicar propiedad"}
+          </Button>
+          {saved && <span role="status" className="text-sm text-success">Guardado ✓</span>}
+        </div>
+        {propertyId &&
+          (confirmingDelete ? (
+            <span className="flex items-center gap-3 text-sm">
+              <span className="text-ink">¿Eliminar para siempre?</span>
+              <button type="button" onClick={() => startTransition(() => deleteProperty(propertyId))} className="min-h-10 font-medium text-alert underline">
+                Sí, eliminar
+              </button>
+              <button type="button" onClick={() => setConfirmingDelete(false)} className="min-h-10 text-ink-soft">No</button>
+            </span>
+          ) : (
+            <button type="button" onClick={() => setConfirmingDelete(true)} className="min-h-10 text-sm text-alert underline">
+              Eliminar propiedad
+            </button>
+          ))}
       </div>
     </form>
   );

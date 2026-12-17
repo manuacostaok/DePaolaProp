@@ -32,7 +32,9 @@ export function HeroVideo({ posterUrl, className }: { posterUrl: string; classNa
        en el render): corre client-only para no desalinear el HTML
        servido por SSR (que siempre asume "sin video") con el primer
        render del cliente. */
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      // Con ahorro de datos activado alcanza con la foto.
+      Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData);
     setEnabled(!reduceMotion);
     /* eslint-enable react-hooks/set-state-in-effect */
   }, []);

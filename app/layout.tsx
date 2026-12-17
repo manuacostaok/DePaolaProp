@@ -4,6 +4,7 @@ import { GoogleAnalytics } from "@next/third-parties/google";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
 import { WhatsAppFloat } from "@/components/layout/whatsapp-float";
+import { PublicOnly } from "@/components/layout/public-only";
 import { OrganizationSchema } from "@/components/seo/organization-schema";
 import { SITE_URL } from "@/lib/site-url";
 import "./globals.css";
@@ -68,10 +69,14 @@ export default function RootLayout({
     <html lang="es" className={`${newsreader.variable} ${jost.variable}`}>
       <body>
         <OrganizationSchema />
-        <Header />
+        <PublicOnly>
+          <Header />
+        </PublicOnly>
         {children}
-        <Footer />
-        <WhatsAppFloat />
+        <PublicOnly>
+          <Footer />
+          <WhatsAppFloat />
+        </PublicOnly>
         {GA_MEASUREMENT_ID && <GoogleAnalytics gaId={GA_MEASUREMENT_ID} />}
       </body>
     </html>

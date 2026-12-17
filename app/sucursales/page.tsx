@@ -1,3 +1,4 @@
+import { telLink } from "@/lib/phone";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
@@ -67,7 +68,7 @@ export default async function SucursalesPage() {
               {office.phone && (
                 <li className="flex items-center gap-2.5">
                   <PhoneIcon />
-                  <a href={`tel:+54${office.phone.replace(/\D/g, "")}`} className="hover:text-brand-dark">
+                  <a href={telLink(office.phone)} className="hover:text-brand-dark">
                     {office.phone}
                   </a>
                 </li>

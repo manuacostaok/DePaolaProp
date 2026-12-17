@@ -1,3 +1,4 @@
+import { telLink } from "@/lib/phone";
 import Image from "next/image";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
@@ -39,7 +40,7 @@ export async function Footer() {
               </Link>
             ))}
             {offices[0]?.phone && (
-              <a href={`tel:+54${offices[0].phone.replace(/\D/g, "")}`} className="mb-3 block text-[14.5px] text-[#CCD3D8] hover:text-white">
+              <a href={telLink(offices[0].phone)} className="mb-3 block text-[14.5px] text-[#CCD3D8] hover:text-white">
                 {offices.map((o) => o.phone).join(" / ")}
               </a>
             )}
@@ -61,7 +62,7 @@ export async function Footer() {
         </div>
 
         <div className="mt-8 border-t border-white/10 pt-6 text-center text-[11.5px] text-[#6B747B]">
-          Hecho por{" "}
+          Desarrollado por{" "}
           <a href="https://aurasoftsolutions.com.ar" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-white">
             Aura Soft Solutions
           </a>

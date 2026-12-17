@@ -83,7 +83,7 @@ test.describe("Rate limiting en /admin/login", () => {
     await page.getByLabel("Email").fill(TEST_EMAIL);
     await page.getByLabel("Contraseña").fill(TEST_PASSWORD);
     await page.getByRole("button", { name: "Ingresar" }).click();
-    await expect(page).toHaveURL(/\/admin\/leads/);
+    await expect(page).toHaveURL(/\/admin$/);
 
     const agent = await prisma.agent.findUniqueOrThrow({ where: { slug: "rate-limit-test-agent" } });
     expect(agent.failedLoginCount).toBe(0);

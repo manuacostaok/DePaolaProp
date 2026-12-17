@@ -3,7 +3,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { AgentCard } from "@/components/ui/agent-card";
-import { Callout } from "@/components/ui/callout";
 import { BreadcrumbJsonLd } from "@/components/seo/json-ld";
 import { SITE_URL } from "@/lib/site-url";
 
@@ -16,7 +15,7 @@ export const metadata: Metadata = {
 export const revalidate = 3600;
 
 export default async function NosotrosPage() {
-  const agents = await prisma.agent.findMany({ where: { isActive: true }, orderBy: { createdAt: "asc" } });
+  const agents = await prisma.agent.findMany({ where: { isActive: true, isSample: false }, orderBy: { createdAt: "asc" } });
   const founder = agents.find((a) => a.title === "Fundadora") ?? agents[0];
 
   return (
@@ -68,6 +67,8 @@ export default async function NosotrosPage() {
         </section>
       )}
 
+      {/* Con una sola persona, la sección de la fundadora ya lo dice todo. */}
+      {agents.length > 1 && (
       <section className="py-16">
         <div className="mx-auto max-w-[1240px] px-6 sm:px-8">
           <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
@@ -79,10 +80,6 @@ export default async function NosotrosPage() {
               Contactar
             </Link>
           </div>
-
-          {agents.length <= 1 && (
-            <Callout>Por ahora solo hay ficha pública de Tatiana De Paola — el resto del equipo se agrega con fotos y datos reales (Fase 9).</Callout>
-          )}
 
           <div className="grid gap-6 sm:grid-cols-3 lg:grid-cols-4">
             {agents.map((agent) => (
@@ -99,6 +96,7 @@ export default async function NosotrosPage() {
           </div>
         </div>
       </section>
+      )}
     </main>
   );
 }

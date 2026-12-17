@@ -9,6 +9,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { StepProgress } from "@/components/leads/step-progress";
 import { PROPERTY_TYPE_OPTIONS } from "@/lib/property-options";
 import { createLead } from "@/lib/leads";
+import { useSubmit, FormError } from "@/components/ui/use-submit";
 import { trackEvent } from "@/lib/analytics";
 
 const STEPS = ["Propiedad", "¿Sabés el valor?", "Contacto"];
@@ -21,20 +22,23 @@ export function VenderWizard({ neighborhoodOptions }: { neighborhoodOptions: { v
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [availability, setAvailability] = useState("");
-  const [submitting, setSubmitting] = useState(false);
+  const submit = useSubmit();
+  const { submitting } = submit;
   const [done, setDone] = useState(false);
 
   async function handleSubmit() {
-    setSubmitting(true);
-    const { leadId } = await createLead({
-      type: "VENDER",
-      contactName: name,
-      contactPhone: phone,
-      neighborhoodId: neighborhoodId || undefined,
-      filtersJson: { propertyType, availability },
-    });
+    const result = await submit.run(() =>
+      createLead({
+          type: "VENDER",
+          contactName: name,
+          contactPhone: phone,
+          neighborhoodId: neighborhoodId || undefined,
+          filtersJson: { propertyType, availability },
+        }),
+    );
+    if (!result) return;
+    const { leadId } = result;
     trackEvent("lead_created", { leadId, type: "VENDER" });
-    setSubmitting(false);
     setDone(true);
   }
 
@@ -115,6 +119,7 @@ export function VenderWizard({ neighborhoodOptions }: { neighborhoodOptions: { v
         </div>
       )}
 
+      <FormError message={submit.error} />
       <div className="mt-8 flex justify-between">
         <Button type="button" variant="ghost" onClick={() => setStep((s) => Math.max(1, s - 1))} disabled={step === 1}>
           Atrás

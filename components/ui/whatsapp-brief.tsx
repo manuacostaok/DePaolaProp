@@ -61,23 +61,17 @@ export function WhatsAppBrief({ whatsapp }: { whatsapp: string }) {
   }
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16">
-      <div>
-        <p className="mb-3 font-display text-[clamp(28px,4.4vw,44px)] leading-[1.1] text-ink">Contanos qué buscás.</p>
-        <p className="max-w-[36ch] text-[15px] text-ink-soft">
-          Tres toques y te escribimos por WhatsApp con lo que elegiste ya cargado — sin formularios largos.
-        </p>
-        <div className="mt-6 flex gap-1.5" aria-hidden="true">
-          {Array.from({ length: total }).map((_, i) => (
-            <span
-              key={i}
-              className={cn("h-[3px] flex-1 origin-left rounded-full transition-colors duration-500", sent || i <= step ? "bg-brand" : "bg-ink/15")}
-            />
-          ))}
-        </div>
+    <div className="max-w-3xl">
+      <div className="mb-8 flex gap-1.5" aria-hidden="true">
+        {Array.from({ length: total }).map((_, i) => (
+          <span
+            key={i}
+            className={cn("h-[3px] flex-1 origin-left rounded-full transition-colors duration-500", sent || i <= step ? "bg-brand" : "bg-ink/15")}
+          />
+        ))}
       </div>
 
-      <div aria-live="polite" className="min-h-[250px] lg:min-h-[300px]">
+      <div aria-live="polite" className="min-h-[220px]">
         {sent ? (
           <div className="animate-fade-up motion-reduce:animate-none">
             <svg viewBox="0 0 64 64" className="mb-4 size-14 text-brand" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

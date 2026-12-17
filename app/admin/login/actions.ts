@@ -22,7 +22,10 @@ export async function login(_prevState: LoginState, formData: FormData): Promise
 
   // lockedUntil viaja en el mismo findFirst que ya se hacía para obtener
   // passwordHash — no es una consulta nueva que pueda fallar aparte.
-  const agent = await prisma.agent.findFirst({ where: { email, isActive: true } });
+  const agent = await prisma.agent.findFirst({
+    where: { email, isActive: true },
+    omit: { passwordHash: false, failedLoginCount: false, lockedUntil: false },
+  });
 
   if (!agent || !agent.passwordHash) {
     return { error: "Email o contraseña incorrectos." };
@@ -30,6 +33,12 @@ export async function login(_prevState: LoginState, formData: FormData): Promise
 
   if (agent.lockedUntil && agent.lockedUntil > new Date()) {
     return { error: "Demasiados intentos fallidos. Esperá unos minutos e intentá de nuevo." };
+  }
+
+  // Si el bloqueo ya venció, el contador arranca de cero: si no, un solo intento
+  // fallido cada 15 minutos alcanzaría para dejar afuera al dueño de la cuenta.
+  if (agent.lockedUntil) {
+    await prisma.agent.update({ where: { id: agent.id }, data: { failedLoginCount: 0, lockedUntil: null } });
   }
 
   const valid = await verifyPassword(password, agent.passwordHash);
@@ -48,6 +57,7 @@ export async function login(_prevState: LoginState, formData: FormData): Promise
       const updated = await prisma.agent.update({
         where: { id: agent.id },
         data: { failedLoginCount: { increment: 1 } },
+        select: { failedLoginCount: true },
       });
       if (updated.failedLoginCount >= MAX_FAILED_ATTEMPTS) {
         await prisma.agent.update({
@@ -64,7 +74,7 @@ export async function login(_prevState: LoginState, formData: FormData): Promise
     return { error: "Email o contraseña incorrectos." };
   }
 
-  await createSession({ agentId: agent.id, name: agent.name, role: agent.role });
+  await createSession({ agentId: agent.id, name: agent.name, role: agent.role, sv: agent.sessionVersion });
   redirect("/admin");
 }
 

@@ -38,6 +38,7 @@ export const MAIN_NAV: NavItem[] = [
 export const MOBILE_NAV: NavLink[] = [
   { label: "Inicio", href: "/" },
   ...MAIN_NAV.flatMap((item) => [item, ...(item.children ?? [])]),
+  { label: "Eventos y sorteos", href: "/eventos" },
 ];
 
 export const FOOTER_COLUMNS: { title: string; links: NavLink[] }[] = [
@@ -57,11 +58,13 @@ export const FOOTER_COLUMNS: { title: string; links: NavLink[] }[] = [
       { label: "Equipo", href: "/equipo" },
       { label: "Sucursales", href: "/sucursales" },
       { label: "Contacto", href: "/contacto" },
+      { label: "Privacidad", href: "/privacidad" },
     ],
   },
   {
     title: "Recursos",
     links: [
+      { label: "Eventos y sorteos", href: "/eventos" },
       { label: "Novedades", href: "/insights" },
       { label: "Mercado", href: "/mercado" },
       { label: "Tasá tu propiedad", href: "/vender/tasacion" },

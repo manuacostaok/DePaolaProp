@@ -8,6 +8,11 @@ const STATIC_ROUTES = [
   "/propiedades/comprar",
   "/propiedades/alquilar",
   "/propiedades/destacadas",
+  "/propiedades/galpones",
+  "/mercado",
+  "/eventos",
+  "/links",
+  "/privacidad",
   "/zonas",
   "/emprendimientos",
   "/vender",
@@ -21,13 +26,14 @@ const STATIC_ROUTES = [
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [properties, neighborhoods, developments, articles, categories, agents] = await Promise.all([
+  const [properties, neighborhoods, developments, articles, categories, agents, events] = await Promise.all([
     prisma.property.findMany({ where: { status: "ACTIVA" }, select: { slug: true, updatedAt: true } }),
     prisma.neighborhood.findMany({ select: { slug: true, updatedAt: true } }),
     prisma.development.findMany({ select: { slug: true, updatedAt: true } }),
     prisma.article.findMany({ where: { publishedAt: { not: null } }, select: { slug: true, updatedAt: true } }),
     prisma.category.findMany({ select: { slug: true } }),
-    prisma.agent.findMany({ where: { isActive: true }, select: { slug: true, updatedAt: true } }),
+    prisma.agent.findMany({ where: { isActive: true, isSample: false }, select: { slug: true, updatedAt: true } }),
+    prisma.event.findMany({ where: { published: true, isSample: false }, select: { slug: true, updatedAt: true } }),
   ]);
 
   const staticEntries: MetadataRoute.Sitemap = STATIC_ROUTES.map((path) => ({
@@ -77,5 +83,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.5,
   }));
 
-  return [...staticEntries, ...propertyEntries, ...zoneEntries, ...developmentEntries, ...articleEntries, ...categoryEntries, ...agentEntries];
+  const eventEntries: MetadataRoute.Sitemap = events.map((e) => ({
+    url: `${SITE_URL}/eventos/${e.slug}`,
+    lastModified: e.updatedAt,
+    changeFrequency: "weekly",
+    priority: 0.6,
+  }));
+
+  return [...eventEntries, ...staticEntries, ...propertyEntries, ...zoneEntries, ...developmentEntries, ...articleEntries, ...categoryEntries, ...agentEntries];
 }

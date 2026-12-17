@@ -38,7 +38,7 @@ Cada fila fue confirmada leyendo el código real (columna Confirmado = archivo:l
 
 | # | Hallazgo | Severidad | Confirmado | Fase |
 |---|---|---|---|---|
-| 1 | Contraseña real (`45kzeOAlad9G`) hardcodeada para `contacto@depaolapropiedades.com` (email real de la inmobiliaria) | 🔴 **Critical** | `prisma/seed.ts` + `tests/admin.spec.ts` (grep confirma el valor literal en ambos) | 1 |
+| 1 | Contraseña real (`(redactada)`) hardcodeada para `contacto@depaolapropiedades.com` (email real de la inmobiliaria) | 🔴 **Critical** | `prisma/seed.ts` + `tests/admin.spec.ts` (grep confirma el valor literal en ambos) | 1 |
 | 2 | Server actions admin (`createProperty`, `updateProperty`, `deleteProperty`, etc.) no verifican sesión dentro de la función | 🟠 **High** | `app/admin/(dashboard)/properties/actions.ts` — sin `getSession()`, sin `import` de `lib/session` | 1 |
 | 3 | Sin rate limiting en `/admin/login` | 🟠 **High** | `app/admin/login/` — sin grep de rate-limit/attempts | 1 |
 | 4 | `/mercado` — 404 sin diseño, enlazado desde footer de todo el sitio | 🟠 **High** | `lib/nav.ts:65` enlaza `/mercado`; `app/mercado/` no existe | 2 |
@@ -117,7 +117,7 @@ Cada fase lista: objetivo, archivos a tocar, cambios, dependencias, riesgos, có
 | Tarea | Archivos | Cambios | Riesgos |
 |---|---|---|---|
 | 1.1 Sacar el hardcode de la contraseña de prueba | `prisma/seed.ts` | La contraseña de siembra pasa a leerse de `process.env.SEED_ADMIN_PASSWORD` (con un valor por defecto solo si la env var no está, y un `console.warn` si se usa el default) — nunca un literal en el código. Documentar la nueva env var en `.env.example`. | Si se olvida setear `SEED_ADMIN_PASSWORD` en Vercel antes de una corrida real, el seed usaría el default — mitigado con el `console.warn` explícito y el `update: {}` existente que ya evita pisar contraseñas reales. |
-| 1.2 Sacar el mismo hardcode de los tests | `tests/admin.spec.ts` | Ya usa `process.env.ADMIN_TEST_PASSWORD ?? "45kzeOAlad9G"` — sacar el fallback hardcodeado, requerir la env var en CI/local (`.env.test` o similar, gitignoreado). | Los tests fallarían localmente si no se setea la env var — documentar en `AGENTS.md`/`CLAUDE.md`. |
+| 1.2 Sacar el mismo hardcode de los tests | `tests/admin.spec.ts` | Ya usa `process.env.ADMIN_TEST_PASSWORD ?? "(redactada)"` — sacar el fallback hardcodeado, requerir la env var en CI/local (`.env.test` o similar, gitignoreado). | Los tests fallarían localmente si no se setea la env var — documentar en `AGENTS.md`/`CLAUDE.md`. |
 | 1.3 Defensa en profundidad en server actions admin | `app/admin/(dashboard)/properties/actions.ts`, `app/admin/(dashboard)/agents/actions.ts`, `app/admin/(dashboard)/insights/actions.ts` (y cualquier otro `actions.ts` bajo `app/admin/`) | Cada función exportada empieza con `const session = await getSession(); if (!session) throw new Error("No autorizado.")` — mismo patrón ya usado en `import-actions.ts` (que sí lo tiene, confirmado esta sesión). Para acciones que ya requieren rol ADMINISTRADOR (ej. borrar agentes), agregar el chequeo de rol también. | Ninguno funcional — es una verificación adicional sobre un flujo que ya está protegido por middleware; el único riesgo es un typo que rompa el flujo feliz, cubierto por los tests E2E existentes de `admin.spec.ts`. |
 | 1.4 Rate limiting en `/admin/login` (Decisión D1, revisada tras outside voice; comportamiento de falla resuelto) | `prisma/schema.prisma` (`Agent`), `app/admin/login/actions.ts` | **Revisado tras la segunda opinión (ver sección "Outside Voice" al final):** en vez de una tabla `LoginAttempt` nueva, agregar 2 columnas a `Agent`: `failedLoginCount Int @default(0)` y `lockedUntil DateTime?`. `lockedUntil` se lee del MISMO `findUnique` por email que el login ya hace para obtener el `passwordHash` — no es una consulta nueva. Si `lockedUntil` está en el futuro, rechazar con mensaje genérico antes de verificar la contraseña. Al fallar un login: incrementar `failedLoginCount`; al llegar a 5, setear `lockedUntil = now() + 15min`. Al loguear con éxito: resetear `failedLoginCount = 0`. **Ese `update` de incremento/reset corre DESPUÉS de decidir el resultado del login y es best-effort** (try/catch que loguea pero nunca bloquea ni altera la respuesta al usuario) — el login ya se resolvió antes de llegar a ese paso, así que un fallo ahí nunca compromete ni la seguridad ni la disponibilidad. Sin tabla nueva, sin política de purga, sin logging de cada intento individual (aceptable con 2 cuentas admin). | Requiere `prisma db push` (aditivo, columnas nuevas con default — no destructivo, verificar con `prisma migrate diff` antes). El incremento/reset de `failedLoginCount` es parte del mismo `update` de login, no una tabla ni un flujo de escritura separado — evita el problema de "iterar en dev contra una tabla que vive en la misma base que producción" que señaló la segunda opinión. |
 
@@ -127,7 +127,7 @@ Cada fase lista: objetivo, archivos a tocar, cambios, dependencias, riesgos, có
 - `npx tsc --noEmit` + `npm run lint` limpios.
 - Login manual con la contraseña rotada real (no la de prueba) funciona en producción.
 - 6 intentos fallidos seguidos contra `/admin/login` → el 6to devuelve el mensaje de bloqueo, no un error de servidor.
-- Un `grep -r "45kzeOAlad9G"` sobre todo el repo devuelve cero resultados.
+- Un `grep -r "(redactada)"` sobre todo el repo devuelve cero resultados.
 
 **Tests:**
 - `tests/admin.spec.ts`: actualizar para leer la contraseña de `ADMIN_TEST_PASSWORD` (ya lo hace, solo sacar el fallback).
@@ -550,7 +550,7 @@ Sintetizado de los hallazgos de este plan. Listo para correr con Claude Code —
 - [ ] **T2 (P1, human: ~1h / CC: ~15min)** — seguridad — Sacar el hardcode de `prisma/seed.ts` y `tests/admin.spec.ts` a variables de entorno
   - Surfaced by: Hallazgo #1
   - Files: `prisma/seed.ts`, `tests/admin.spec.ts`, `.env.example`
-  - Verify: `grep -r "45kzeOAlad9G"` sobre el repo da cero resultados
+  - Verify: `grep -r "(redactada)"` sobre el repo da cero resultados
 - [ ] **T3 (P1, human: ~2h / CC: ~20min)** — seguridad — Agregar `getSession()` explícito a cada server action admin sensible
   - Surfaced by: Hallazgo #2
   - Files: `app/admin/(dashboard)/**/actions.ts`

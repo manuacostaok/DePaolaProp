@@ -205,7 +205,7 @@ async function seedRealProperties() {
       slug: "casa-5-ambientes-barrio-parque-villa-martelli",
       title: "Casa con 5 ambientes — Barrio Parque",
       description:
-        "Casa de 5 ambientes en Barrio Parque, Villa Martelli, con quincho, jardín y garage. Publicada actualmente por De Paola Propiedades en Zonaprop y Argenprop.",
+        "Casa de 5 ambientes en Barrio Parque, Villa Martelli, con quincho, jardín y garage.",
       operationType: OperationType.VENTA,
       propertyType: PropertyType.CASA,
       price: null,
@@ -250,7 +250,7 @@ async function seedRealProperties() {
     where: { slug: "chalet-6-ambientes-martinez" },
     update: {
       description:
-        "Chalet de 6 ambientes a 400 metros de Av. Santa Fe, en Martínez. Living comedor con hogar, cocina comedor, toilette y jardín en planta baja; 4 dormitorios (suite principal incluida) en planta alta, con garage para dos autos que se convierte en quincho con parrilla. Publicado actualmente por De Paola Propiedades en Zonaprop.",
+        "Chalet de 6 ambientes a 400 metros de Av. Santa Fe, en Martínez. Living comedor con hogar, cocina comedor, toilette y jardín en planta baja; 4 dormitorios (suite principal incluida) en planta alta, con garage para dos autos que se convierte en quincho con parrilla.",
       price: 370000,
       currency: Currency.USD,
       coveredArea: 205,
@@ -274,7 +274,7 @@ async function seedRealProperties() {
       slug: "chalet-6-ambientes-martinez",
       title: "Chalet 6 ambientes",
       description:
-        "Chalet de 6 ambientes a 400 metros de Av. Santa Fe, en Martínez. Living comedor con hogar, cocina comedor, toilette y jardín en planta baja; 4 dormitorios (suite principal incluida) en planta alta, con garage para dos autos que se convierte en quincho con parrilla. Publicado actualmente por De Paola Propiedades en Zonaprop.",
+        "Chalet de 6 ambientes a 400 metros de Av. Santa Fe, en Martínez. Living comedor con hogar, cocina comedor, toilette y jardín en planta baja; 4 dormitorios (suite principal incluida) en planta alta, con garage para dos autos que se convierte en quincho con parrilla.",
       operationType: OperationType.VENTA,
       propertyType: PropertyType.CASA,
       price: 370000,
@@ -360,7 +360,7 @@ async function seedZonapropProperties() {
       slug: "casa-5-ambientes-grecia-villa-martelli",
       title: "Casa 5 ambientes en lote propio",
       description:
-        "Casa de 5 ambientes en lote propio, en la tranquila zona de Villa Martelli. Distribuida en una sola planta, con amplio living comedor, 4 dormitorios, 2 baños completos, jardín, terraza y cochera fija. A metros de las avenidas Laprida y Mitre. Publicada actualmente por De Paola Propiedades en Zonaprop.",
+        "Casa de 5 ambientes en lote propio, en la tranquila zona de Villa Martelli. Distribuida en una sola planta, con amplio living comedor, 4 dormitorios, 2 baños completos, jardín, terraza y cochera fija. A metros de las avenidas Laprida y Mitre.",
       operationType: OperationType.VENTA,
       propertyType: PropertyType.CASA,
       price: 149000,
@@ -385,7 +385,7 @@ async function seedZonapropProperties() {
       slug: "departamento-3-ambientes-cipriano-lima-villa-martelli",
       title: "Departamento 3 ambientes con cochera",
       description:
-        "Departamento de 3 ambientes en el corazón de Villa Martelli — Barrio Parque, a metros de la Ciudad Autónoma de Buenos Aires y con fácil acceso a General Paz, Panamericana y el Shopping DOT. Living comedor, cocina equipada, 2 dormitorios, baño completo y cochera cubierta. Publicado actualmente por De Paola Propiedades en Zonaprop.",
+        "Departamento de 3 ambientes en el corazón de Villa Martelli — Barrio Parque, a metros de la Ciudad Autónoma de Buenos Aires y con fácil acceso a General Paz, Panamericana y el Shopping DOT. Living comedor, cocina equipada, 2 dormitorios, baño completo y cochera cubierta.",
       operationType: OperationType.ALQUILER,
       propertyType: PropertyType.DEPARTAMENTO,
       price: 950000,
@@ -409,7 +409,7 @@ async function seedZonapropProperties() {
       slug: "monoambiente-campus-norte-villa-martelli",
       title: "Monoambiente con cochera en Campus Norte",
       description:
-        "Monoambiente con cochera fija cubierta en el complejo Campus Norte, Villa Martelli. Balcón, placard y aire acondicionado; el edificio cuenta con seguridad, piscina y parrilla de uso común. Publicado actualmente por De Paola Propiedades en Zonaprop.",
+        "Monoambiente con cochera fija cubierta en el complejo Campus Norte, Villa Martelli. Balcón, placard y aire acondicionado; el edificio cuenta con seguridad, piscina y parrilla de uso común.",
       operationType: OperationType.ALQUILER,
       propertyType: PropertyType.DEPARTAMENTO,
       price: 685000,
@@ -434,7 +434,7 @@ async function seedZonapropProperties() {
       slug: "casa-3-ambientes-florida-oeste",
       title: "Casa 3 ambientes con garage y patio",
       description:
-        "Casa de 3 ambientes refaccionada, en lote propio en Florida Oeste. Dos dormitorios, baño completo renovado, amplia cocina comedor integrada al living, garage cubierto para un vehículo, dos patios y terraza. Apta crédito. Publicada actualmente por De Paola Propiedades en Zonaprop.",
+        "Casa de 3 ambientes refaccionada, en lote propio en Florida Oeste. Dos dormitorios, baño completo renovado, amplia cocina comedor integrada al living, garage cubierto para un vehículo, dos patios y terraza. Apta crédito.",
       operationType: OperationType.VENTA,
       propertyType: PropertyType.CASA,
       price: 169000,
@@ -459,7 +459,7 @@ async function seedZonapropProperties() {
       slug: "ph-3-ambientes-alvear-florida",
       title: "PH 3 ambientes sin expensas",
       description:
-        "PH de 3 ambientes sin expensas, a metros de Av. San Martín y de la estación Florida (línea Mitre). Dos dormitorios, baño completo, cocina comedor y lavadero. Publicado actualmente por De Paola Propiedades en Zonaprop.",
+        "PH de 3 ambientes sin expensas, a metros de Av. San Martín y de la estación Florida (línea Mitre). Dos dormitorios, baño completo, cocina comedor y lavadero.",
       operationType: OperationType.ALQUILER,
       propertyType: PropertyType.PH,
       price: 850000,
@@ -483,7 +483,7 @@ async function seedZonapropProperties() {
       slug: "ph-4-ambientes-french-villa-martelli",
       title: "PH 4 ambientes reciclado",
       description:
-        "PH de 4 ambientes completamente reciclado en Villa Martelli, con diseño moderno y funcional. Tres dormitorios, baño completo con antebaño, amplio living comedor y cocina comedor. Todos los servicios renovados. Publicado actualmente por De Paola Propiedades en Zonaprop.",
+        "PH de 4 ambientes completamente reciclado en Villa Martelli, con diseño moderno y funcional. Tres dormitorios, baño completo con antebaño, amplio living comedor y cocina comedor. Todos los servicios renovados.",
       operationType: OperationType.VENTA,
       propertyType: PropertyType.PH,
       price: 119000,
@@ -507,7 +507,7 @@ async function seedZonapropProperties() {
       slug: "departamento-2-ambientes-vergara-florida",
       title: "Departamento 2 ambientes tipo loft",
       description:
-        "Departamento 2 ambientes tipo loft a 20 metros de Av. Mitre, con cochera fija y posibilidad de ampliación a 3 ambientes. Doble ventanal al frente, entrepiso con baño completo, living comedor con cocina integrada. El edificio ofrece SUM con parrilla y piscina. Publicado actualmente por De Paola Propiedades en Zonaprop.",
+        "Departamento 2 ambientes tipo loft a 20 metros de Av. Mitre, con cochera fija y posibilidad de ampliación a 3 ambientes. Doble ventanal al frente, entrepiso con baño completo, living comedor con cocina integrada. El edificio ofrece SUM con parrilla y piscina.",
       operationType: OperationType.VENTA,
       propertyType: PropertyType.DEPARTAMENTO,
       price: 99900,
@@ -531,7 +531,7 @@ async function seedZonapropProperties() {
       slug: "casa-4-ambientes-olivos-vicente-lopez",
       title: "Dúplex 4 ambientes en Olivos",
       description:
-        "Dúplex de 4 ambientes en Olivos, orientado al norte con abundante luz natural. Tres dormitorios (uno en suite), 3 baños y un toilette adicional, patio privado con parrilla y cochera descubierta. Publicado actualmente por De Paola Propiedades en Zonaprop.",
+        "Dúplex de 4 ambientes en Olivos, orientado al norte con abundante luz natural. Tres dormitorios (uno en suite), 3 baños y un toilette adicional, patio privado con parrilla y cochera descubierta.",
       operationType: OperationType.VENTA,
       propertyType: PropertyType.CASA,
       price: 240000,
@@ -831,7 +831,8 @@ async function seedArticles() {
         coverImageUrl: `/articles/${article.slug}.jpg`,
         authorName: "Equipo De Paola",
         isSample: true,
-        publishedAt: new Date(),
+        // Son de ejemplo: quedan en borrador hasta que alguien las reescriba.
+        publishedAt: null,
         category: { connect: { id: category.id } },
         neighborhood: neighborhood ? { connect: { id: neighborhood.id } } : undefined,
       },

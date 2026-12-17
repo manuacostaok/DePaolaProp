@@ -22,7 +22,7 @@ function NavLinks({ items, transparent }: { items: NavItem[]; transparent: boole
           <Link
             href={item.href}
             className={cn(
-              "py-1.5 text-[13.5px] font-medium tracking-[0.01em] transition-colors duration-200",
+              "whitespace-nowrap py-1.5 text-[13.5px] font-medium tracking-[0.01em] transition-colors duration-200",
               transparent ? "text-white/80 hover:text-white" : "text-ink-soft hover:text-brand-dark",
             )}
           >
@@ -201,7 +201,9 @@ export function Header() {
           />
         )}
         <div className="relative mx-auto grid h-full max-w-[1240px] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-4 px-6 sm:px-8">
-          <nav className="hidden items-center gap-7 md:flex">
+          {/* El logo va al centro y los dos lados tienen que entrar sin tocarlo:
+              menú completo desde 1024px (compacto hasta 1280px); antes, menú ☰. */}
+          <nav className="hidden items-center gap-4 lg:flex xl:gap-5">
             <NavLinks items={LEFT_NAV} transparent={transparent} />
           </nav>
 
@@ -210,15 +212,16 @@ export function Header() {
           </Link>
 
           <div className="flex items-center justify-end gap-3">
-            <nav className="hidden items-center gap-7 md:flex">
+            <nav className="hidden items-center gap-4 lg:flex xl:gap-5">
               <NavLinks items={RIGHT_NAV} transparent={transparent} />
             </nav>
-            <span className="hidden sm:block">
-              <Link href="/vender/tasacion" className={buttonVariants({ size: "sm", variant: transparent ? "onDark" : "primary" })}>
-                Tasá tu propiedad
+            <span className="hidden md:block">
+              <Link href="/vender/tasacion" className={buttonVariants({ size: "sm", variant: transparent ? "onDark" : "primary", className: "whitespace-nowrap" })}>
+                <span className="lg:hidden xl:inline">Tasá tu propiedad</span>
+                <span className="hidden lg:inline xl:hidden">Tasar</span>
               </Link>
             </span>
-            <div className="md:hidden">
+            <div className="lg:hidden">
               <MobileMenu light={transparent} />
             </div>
           </div>

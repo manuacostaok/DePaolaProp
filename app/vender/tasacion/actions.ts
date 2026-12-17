@@ -3,6 +3,7 @@
 import { PropertyType, PropertyCondition } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { estimateValuation } from "@/lib/valuation";
+import { isValidPhone } from "@/lib/phone";
 
 export interface ValuationSubmission {
   neighborhoodId: string;
@@ -18,19 +19,26 @@ export interface ValuationSubmission {
 }
 
 export async function submitValuation(input: ValuationSubmission) {
+  const contactName = input.contactName?.trim().slice(0, 80);
+  const contactPhone = input.contactPhone?.trim().slice(0, 30);
+  const surface = Number(input.coveredArea);
+  if (!contactName || !contactPhone || !isValidPhone(contactPhone) || !(surface > 0 && surface < 100_000)) {
+    throw new Error("Datos incompletos.");
+  }
+
   const estimate = await estimateValuation({
     neighborhoodId: input.neighborhoodId,
     propertyType: input.propertyType,
     coveredArea: input.coveredArea,
   });
 
-  const defaultAgent = await prisma.agent.findFirst({ orderBy: { createdAt: "asc" } });
+  const defaultAgent = await prisma.agent.findFirst({ orderBy: { createdAt: "asc" }, select: { id: true } });
 
   const lead = await prisma.lead.create({
     data: {
       type: "TASAR",
-      contactName: input.contactName,
-      contactPhone: input.contactPhone,
+      contactName,
+      contactPhone,
       contactEmail: input.contactEmail,
       neighborhoodId: input.neighborhoodId,
       agentId: defaultAgent?.id,

@@ -41,7 +41,8 @@ test("Tasación sin comparables suficientes: nunca muestra un número, ofrece ag
   await expect(page.getByText(/USD [\d.]+ – USD/)).toHaveCount(0);
 
   // Ofrece agendar
-  await page.getByLabel("Fecha preferida").fill("2026-12-01");
+  const nextWeek = new Date(Date.now() + 7 * 86_400_000).toISOString().slice(0, 10);
+  await page.getByLabel("Fecha preferida").fill(nextWeek);
   await page.getByLabel("Franja horaria").selectOption("manana");
   await page.getByRole("button", { name: "Agendar visita" }).click();
 

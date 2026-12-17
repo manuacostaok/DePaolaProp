@@ -10,12 +10,12 @@ export function MobileMenu({ light = false }: { light?: boolean }) {
   const [open, setOpen] = useState(false);
 
   return (
-    <div className="md:hidden">
+    <div className="lg:hidden">
       <button
         type="button"
         onClick={() => setOpen(true)}
         aria-label="Abrir menú"
-        className={cn("text-2xl", light ? "text-white" : "text-ink")}
+        className={cn("flex size-11 items-center justify-center text-2xl", light ? "text-white" : "text-ink")}
       >
         ☰
       </button>

@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { StepProgress } from "@/components/leads/step-progress";
 import { createLead } from "@/lib/leads";
+import { useSubmit, FormError } from "@/components/ui/use-submit";
 import { splitContactInput } from "@/lib/contact-input";
 import { trackEvent } from "@/lib/analytics";
 import { SITE } from "@/lib/nav";
@@ -26,20 +27,23 @@ export function InvertirWizard({ neighborhoodOptions }: { neighborhoodOptions: {
   const [neighborhoodId, setNeighborhoodId] = useState("");
   const [name, setName] = useState("");
   const [contact, setContact] = useState("");
-  const [submitting, setSubmitting] = useState(false);
+  const submit = useSubmit();
+  const { submitting } = submit;
   const [done, setDone] = useState(false);
 
   async function handleSubmit() {
-    setSubmitting(true);
-    const { leadId } = await createLead({
-      type: "INVERTIR",
-      contactName: name,
-      ...splitContactInput(contact),
-      neighborhoodId: neighborhoodId || undefined,
-      filtersJson: { investmentType, budgetMin, budgetMax },
-    });
+    const result = await submit.run(() =>
+      createLead({
+          type: "INVERTIR",
+          contactName: name,
+          ...splitContactInput(contact),
+          neighborhoodId: neighborhoodId || undefined,
+          filtersJson: { investmentType, budgetMin, budgetMax },
+        }),
+    );
+    if (!result) return;
+    const { leadId } = result;
     trackEvent("lead_created", { leadId, type: "INVERTIR" });
-    setSubmitting(false);
     setDone(true);
   }
 
@@ -93,6 +97,7 @@ export function InvertirWizard({ neighborhoodOptions }: { neighborhoodOptions: {
         </div>
       )}
 
+      <FormError message={submit.error} />
       <div className="mt-8 flex justify-between">
         <Button type="button" variant="ghost" onClick={() => setStep((s) => Math.max(1, s - 1))} disabled={step === 1}>
           Atrás

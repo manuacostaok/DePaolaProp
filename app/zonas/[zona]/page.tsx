@@ -5,7 +5,6 @@ import { prisma } from "@/lib/prisma";
 import { searchProperties, getNeighborhoodCenter, PropertySearchInput } from "@/lib/search";
 import { FilterPanel } from "@/components/search/filter-panel";
 import { SearchResults } from "@/components/search/search-results";
-import { Callout } from "@/components/ui/callout";
 import { neighborhoodImage } from "@/lib/neighborhood-images";
 import { BreadcrumbJsonLd } from "@/components/seo/json-ld";
 import { SITE_URL } from "@/lib/site-url";
@@ -73,12 +72,6 @@ export default async function ZonaPage({
 
         <div className="mb-12 grid gap-8 lg:grid-cols-2">
           <div>
-            {neighborhood.needsReview && (
-              <Callout>
-                El contenido editorial de esta zona es un borrador a validar con el criterio real de Tatiana De
-                Paola y su equipo (Fase 6).
-              </Callout>
-            )}
             <h2 className="mb-2">Cómo es vivir en {neighborhood.name}</h2>
             <p>{neighborhood.description}</p>
 

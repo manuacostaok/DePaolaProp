@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
+import { PhotoField } from "@/components/admin/photo-field";
 import { createArticle, updateArticle, deleteArticle, type ArticleFormInput } from "@/app/admin/(dashboard)/insights/actions";
 import { CATEGORIES_REQUIRING_ZONE } from "@/lib/insights";
 
@@ -83,7 +84,7 @@ export function ArticleForm({
       </div>
 
       <Input label="Autor" value={form.authorName} onChange={(e) => update("authorName", e.target.value)} placeholder="Equipo De Paola" />
-      <Input label="URL de imagen de portada" value={form.coverImageUrl} onChange={(e) => update("coverImageUrl", e.target.value)} />
+      <PhotoField label="Imagen de portada" value={form.coverImageUrl} onChange={(value) => update("coverImageUrl", value)} />
       <Textarea label="Cuerpo del artículo" value={form.body} onChange={(e) => update("body", e.target.value)} rows={10} />
 
       {error && <p className="text-sm text-alert">{error}</p>}
