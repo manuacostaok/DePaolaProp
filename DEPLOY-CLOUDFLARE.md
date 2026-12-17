@@ -1,8 +1,8 @@
 # Publicar en Cloudflare Workers
 
-Estado al 17/12/2026: preparado y probado en el simulador local (pruebas completas). **Todavía no se publicó nada.**
+Estado al 17/12/2026: **publicado en prueba** en https://depaola-propiedades.nuevacuentasmst2020.workers.dev (usa la base de producción). Hecho: plan Workers Paid, copia de la base en `../backups/`, migración, D1 `depaola-tags`, R2 `depaola-cache`, secretos `DATABASE_URL` y `AUTH_SECRET`. Falta: limpieza de textos (paso 6), dominio y apagar Vercel (paso 7).
 
-Hecho el 17/12/2026: plan Workers Paid confirmado, copia de producción en `../backups/`, migración aplicada en producción y base D1 `depaola-tags` creada. Falta: habilitar R2 en el panel de Cloudflare, crear el bucket, publicar y cargar los secretos (pasos 3 a 7).
+El Worker corre pegado a la base (`placement.region` en `wrangler.jsonc`, Neon en us-east-2). Sin eso las páginas con consultas tardaban unos 6 s; con eso, entre 0,6 y 2 s. Si la base se muda de región, hay que cambiarlo.
 
 ## Medición
 

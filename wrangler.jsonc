@@ -13,5 +13,7 @@
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DOQueueHandler"] }],
   // El database_id se completa al crear la base de etiquetas en la cuenta.
   "d1_databases": [{ "binding": "NEXT_TAG_CACHE_D1", "database_name": "depaola-tags", "database_id": "2207d739-a348-45ed-b75d-325262d4c82d" }],
+  // El Worker corre pegado a la base (Neon en us-east-2): cada página hace varias consultas.
+  "placement": { "region": "aws:us-east-2" },
   "observability": { "enabled": true }
 }
