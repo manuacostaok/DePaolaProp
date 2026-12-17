@@ -1,6 +1,6 @@
 # Publicar en Cloudflare Workers
 
-Estado al 17/12/2026: **publicado en prueba** en https://depaola-prop.pages.dev (usa la base de producción). Hecho: plan Workers Paid, copia de la base en `../backups/`, migración, D1 `depaola-tags`, R2 `depaola-cache`, secretos `DATABASE_URL` y `AUTH_SECRET`. Falta: limpieza de textos (paso 6), dominio y apagar Vercel (paso 7).
+Estado al 17/12/2026: **publicado en prueba** en https://depaola-prop.pages.dev (usa la base de producción). Hecho: plan Workers Paid, copia de la base en `../backups/`, migración, D1 `depaola-tags`, R2 `depaola-cache`, secretos `DATABASE_URL` y `AUTH_SECRET`. La limpieza de textos (paso 6) ya se corrió en producción. Falta: dominio y apagar Vercel (paso 7).
 
 El Worker corre pegado a la base (`placement.region` en `wrangler.jsonc`, Neon en us-east-2). Sin eso las páginas con consultas tardaban unos 6 s; con eso, entre 0,6 y 2 s. Si la base se muda de región, hay que cambiarlo.
 
